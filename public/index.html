@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twiggy Genie</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1><span aria-hidden="true">🧞</span> Twiggy <em>Genie</em></h1>
+    <nav id="nav" hidden>
+      <span id="who"></span>
+      <button id="logout" class="quiet">Log out</button>
+    </nav>
+  </header>
+
+  <section id="auth" hidden>
+    <form id="authForm" class="card">
+      <h2 id="authTitle">Log in</h2>
+      <div id="signupFields" hidden>
+        <label>Name <input name="name" autocomplete="name"></label>
+        <label>City <select name="city" id="signupCity"></select></label>
+        <label>Diet
+          <select name="diet">
+            <option value="nonveg">Non-veg</option><option value="veg">Vegetarian</option>
+            <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option>
+          </select>
+        </label>
+      </div>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Password <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <p class="error" id="authError" role="alert"></p>
+      <button type="submit" id="authSubmit">Log in</button>
+      <button type="button" class="link" id="authSwitch">New here? Create an account</button>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <section class="chat" aria-label="Chat with Genie">
+      <div id="messages" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form id="chatForm">
+        <button type="button" id="mic" class="quiet" title="Speak your order" hidden>🎤</button>
+        <input id="input" placeholder="Something spicy under ₹300 in 30 minutes…" autocomplete="off" maxlength="1000" aria-label="Message">
+        <button type="submit" id="send">Send</button>
+      </form>
+      <div class="chatTools">
+        <label class="inline"><input type="checkbox" id="speak"> Read replies aloud</label>
+        <button class="link" id="reset">New chat</button>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>Cart</h2>
+        <div id="cart"></div>
+      </section>
+      <section class="card">
+        <h2>Orders</h2>
+        <div id="orders"></div>
+      </section>
+      <details class="card">
+        <summary>Profile and allergies</summary>
+        <form id="profileForm">
+          <label>Diet
+            <select name="diet">
+              <option value="nonveg">Non-veg</option><option value="veg">Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option>
+            </select>
+          </label>
+          <fieldset><legend>Allergies</legend><div id="allergens"></div></fieldset>
+          <label>City <select name="city" id="profileCity"></select></label>
+          <label>Delivery address <input name="address" required minlength="3"></label>
+          <label>Usual budget (₹) <input name="budget" type="number" min="1" required></label>
+          <button type="submit">Save</button>
+          <p id="profileStatus" role="status"></p>
+        </form>
+      </details>
+      <details class="card">
+        <summary>Connect another assistant (MCP)</summary>
+        <p>Endpoint: <code id="mcpUrl"></code></p>
+        <button id="mintToken">Create access token</button>
+        <p class="small">The token acts as you for 30 days. Treat it like a password.</p>
+        <code id="token" class="token"></code>
+      </details>
+    </aside>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
