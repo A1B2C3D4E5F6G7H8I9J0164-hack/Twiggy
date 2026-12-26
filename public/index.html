@@ -8,32 +8,39 @@
 </head>
 <body>
   <header>
-    <h1><span aria-hidden="true">🧞</span> Twiggy <em>Genie</em></h1>
+    <h1><span class="logo" aria-hidden="true">🧞</span> Twiggy <em>Genie</em></h1>
     <nav id="nav" hidden>
-      <span id="who"></span>
-      <button id="logout" class="quiet">Log out</button>
+      <span class="pill"><span class="dot" aria-hidden="true"></span><span id="who"></span></span>
+      <button id="logout" class="quiet small">Log out</button>
     </nav>
   </header>
 
   <section id="auth" hidden>
-    <form id="authForm" class="card">
-      <h2 id="authTitle">Log in</h2>
-      <div id="signupFields" hidden>
-        <label>Name <input name="name" autocomplete="name"></label>
-        <label>City <select name="city" id="signupCity"></select></label>
-        <label>Diet
-          <select name="diet">
-            <option value="nonveg">Non-veg</option><option value="veg">Vegetarian</option>
-            <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option>
-          </select>
-        </label>
+    <div class="auth-wrap">
+      <div class="hero">
+        <div class="hero-icon" aria-hidden="true">🧞</div>
+        <h2>Crave it. Say it. Ordered.</h2>
+        <p>Your allergy-safe AI food assistant</p>
       </div>
-      <label>Email <input name="email" type="email" required autocomplete="email"></label>
-      <label>Password <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
-      <p class="error" id="authError" role="alert"></p>
-      <button type="submit" id="authSubmit">Log in</button>
-      <button type="button" class="link" id="authSwitch">New here? Create an account</button>
-    </form>
+      <form id="authForm" class="card">
+        <h2 id="authTitle">Log in</h2>
+        <div id="signupFields" hidden>
+          <label>Name <input name="name" placeholder="Your name" autocomplete="name"></label>
+          <label>City <select name="city" id="signupCity"></select></label>
+          <label>Diet
+            <select name="diet">
+              <option value="nonveg">Non-veg</option><option value="veg">Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option><option value="jain">Jain</option>
+            </select>
+          </label>
+        </div>
+        <label>Email <input name="email" type="email" placeholder="you@example.com" required autocomplete="email"></label>
+        <label>Password <input name="password" type="password" placeholder="Min 8 characters" required minlength="8" autocomplete="current-password"></label>
+        <p class="error" id="authError" role="alert"></p>
+        <button type="submit" id="authSubmit">Log in</button>
+        <button type="button" class="link" id="authSwitch">New here? Create an account</button>
+      </form>
+    </div>
   </section>
 
   <main id="app" hidden>
@@ -42,8 +49,8 @@
       <div class="chips" id="chips"></div>
       <form id="chatForm">
         <button type="button" id="mic" class="quiet" title="Speak your order" hidden>🎤</button>
-        <input id="input" placeholder="Something spicy under ₹300 in 30 minutes…" autocomplete="off" maxlength="1000" aria-label="Message">
-        <button type="submit" id="send">Send</button>
+        <input id="input" placeholder="Something spicy under ₹300 in 30 min…" autocomplete="off" maxlength="1000" aria-label="Message">
+        <button type="submit" id="send">Send ↑</button>
       </form>
       <div class="chatTools">
         <label class="inline"><input type="checkbox" id="speak"> Read replies aloud</label>
@@ -53,7 +60,7 @@
 
     <aside>
       <section class="card">
-        <h2>Cart</h2>
+        <h2>Cart <span class="badge" id="cartCount">0</span></h2>
         <div id="cart"></div>
       </section>
       <section class="card">
@@ -61,7 +68,7 @@
         <div id="orders"></div>
       </section>
       <details class="card">
-        <summary>Profile and allergies</summary>
+        <summary>Profile &amp; allergies</summary>
         <form id="profileForm">
           <label>Diet
             <select name="diet">
@@ -73,15 +80,18 @@
           <label>City <select name="city" id="profileCity"></select></label>
           <label>Delivery address <input name="address" required minlength="3"></label>
           <label>Usual budget (₹) <input name="budget" type="number" min="1" required></label>
-          <button type="submit">Save</button>
+          <button type="submit" class="full">Save preferences</button>
           <p id="profileStatus" role="status"></p>
         </form>
       </details>
       <details class="card">
-        <summary>Connect another assistant (MCP)</summary>
-        <p>Endpoint: <code id="mcpUrl"></code></p>
-        <button id="mintToken">Create access token</button>
-        <p class="small">The token acts as you for 30 days. Treat it like a password.</p>
+        <summary>Connect MCP assistant</summary>
+        <div class="copy-row">
+          <code id="mcpUrl"></code>
+          <button type="button" id="copyMcp" class="quiet small">Copy</button>
+        </div>
+        <button type="button" id="mintToken" class="full quiet">Create access token</button>
+        <p class="small">Acts as you for 30 days. Treat it like a password.</p>
         <code id="token" class="token"></code>
       </details>
     </aside>

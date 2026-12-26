@@ -37,7 +37,9 @@ function addMessage(role, text) {
 function renderCart(cart) {
   const box = $('cart');
   box.replaceChildren();
-  if (!cart.items.length) return box.append(el('p', { className: 'muted', textContent: 'Nothing here yet.' }));
+  const count = cart.items.reduce((s, i) => s + i.quantity, 0);
+  $('cartCount').textContent = count;
+  if (!cart.items.length) return box.append(el('p', { className: 'muted small', textContent: 'Empty — ask Genie to add something.' }));
   box.append(el('p', { className: 'small', textContent: cart.restaurant.name }));
   for (const item of cart.items) {
     const change = (quantity) => async () => {
@@ -52,17 +54,18 @@ function renderCart(cart) {
       el('div', { className: 'row' },
         el('span', { textContent: item.name }),
         el('span', { className: 'qty' },
-          el('button', { className: 'quiet small', textContent: '−', ariaLabel: `One less ${item.name}`, onclick: change(item.quantity - 1) }),
-          el('span', { textContent: item.quantity }),
-          el('button', { className: 'quiet small', textContent: '+', ariaLabel: `One more ${item.name}`, onclick: change(item.quantity + 1) }),
-          el('span', { textContent: money(item.line_total) }))),
+          el('span', { className: 'stepper' },
+            el('button', { textContent: '−', ariaLabel: `One less ${item.name}`, onclick: change(item.quantity - 1) }),
+            el('span', { textContent: item.quantity }),
+            el('button', { textContent: '+', ariaLabel: `One more ${item.name}`, onclick: change(item.quantity + 1) })),
+          el('span', { className: 'price', textContent: money(item.line_total) }))),
     );
     if (item.unsafe_reason) box.append(el('p', { className: 'error', textContent: `${item.name} ${item.unsafe_reason}. Remove it to order.` }));
   }
   box.append(
-    el('div', { className: 'row' }, el('strong', { textContent: 'Total' }), el('strong', { textContent: money(cart.total) })),
-    el('p', { className: 'small', textContent: `About ${cart.eta_minutes} min to ${cart.delivery_address}` }),
-    el('button', { textContent: 'Review order', onclick: () => send('checkout') }),
+    el('div', { className: 'row cart-total' }, el('strong', { textContent: 'Total' }), el('strong', { textContent: money(cart.total) })),
+    el('p', { className: 'small', textContent: `~${cart.eta_minutes} min · ${cart.delivery_address}` }),
+    el('button', { className: 'full', textContent: 'Review order →', onclick: () => send('checkout') }),
   );
 }
 const refreshCart = async () => renderCart(await api('/cart'));
@@ -72,25 +75,30 @@ function renderOrders() {
   box.replaceChildren();
   const list = [...orders.values()].sort((a, b) => b.placed_at.localeCompare(a.placed_at)).slice(0, 4);
   if (!list.length) return box.append(el('p', { className: 'muted', textContent: 'No orders yet.' }));
+  const steps = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
   for (const o of list) {
+    const idx = steps.indexOf(o.status);
     box.append(
-      el('div', { className: 'row' },
-        el('span', {},
-          el('span', { textContent: `${o.restaurant.name} · ${money(o.total)}` }), el('br'),
-          el('span', { className: 'status', textContent: o.status.replaceAll('_', ' ') })),
-        o.cancellable
-          ? el('button', {
-              className: 'quiet small', textContent: 'Cancel',
-              onclick: async () => {
-                try {
-                  orders.set(o.order_id, await api(`/orders/${o.order_id}/cancel`, { method: 'POST' }));
-                  renderOrders();
-                } catch (err) {
-                  addMessage('system', err.message);
-                }
-              },
-            })
-          : null),
+      el('div', { className: 'order-card' },
+        el('div', { className: 'row' },
+          el('span', {},
+            el('strong', { textContent: o.restaurant.name }),
+            el('span', { className: 'muted', textContent: ` · ${money(o.total)}` }), el('br'),
+            el('span', { className: `status${o.status === 'CANCELLED' ? ' cancelled' : ''}`, textContent: o.status.replaceAll('_', ' ') })),
+          o.cancellable
+            ? el('button', {
+                className: 'quiet small', textContent: 'Cancel',
+                onclick: async () => {
+                  try {
+                    orders.set(o.order_id, await api(`/orders/${o.order_id}/cancel`, { method: 'POST' }));
+                    renderOrders();
+                  } catch (err) {
+                    addMessage('system', err.message);
+                  }
+                },
+              })
+            : null),
+        idx >= 0 ? el('div', { className: 'progress' }, ...steps.map((_, i) => el('span', { className: i <= idx ? 'on' : '' }))) : null),
     );
   }
 }
@@ -117,13 +125,14 @@ async function send(message) {
   const list = el('ol');
   const summary = el('summary', { textContent: 'Working…' });
   const trace = el('details', { className: 'trace', open: true }, summary, list);
-  const bubble = el('div', { className: 'msg assistant' });
+  const typing = el('span', { className: 'typing' }, el('i'), el('i'), el('i'));
+  const bubble = el('div', { className: 'msg assistant' }, typing);
   $('messages').append(trace, bubble);
   const steps = new Map();
 
   const handle = (e) => {
-    if (e.type === 'text') bubble.textContent += e.delta;
-    if (e.type === 'error') bubble.textContent = e.message;
+    if (e.type === 'text') { typing.remove(); bubble.textContent += e.delta; }
+    if (e.type === 'error') { typing.remove(); bubble.textContent = e.message; }
     if (e.type === 'tool_start') {
       const item = el('li', {}, el('code', { textContent: `${e.name} ${JSON.stringify(e.args)}` }));
       steps.set(e.id, item);
@@ -275,6 +284,11 @@ $('profileForm').onsubmit = async (e) => {
   }
 };
 
+$('copyMcp').onclick = async () => {
+  await navigator.clipboard?.writeText($('mcpUrl').textContent);
+  $('copyMcp').textContent = 'Copied!';
+  setTimeout(() => { $('copyMcp').textContent = 'Copy'; }, 1400);
+};
 $('mintToken').onclick = async () => {
   $('token').textContent = (await api('/tokens', { method: 'POST' })).token;
 };
