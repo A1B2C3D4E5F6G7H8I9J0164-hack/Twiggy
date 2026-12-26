@@ -5,15 +5,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://twiggy-genie.onrender.com/api/:path*"
+      "destination": "https://twiggy-f12h.onrender.com/api/:path*"
     },
     {
       "source": "/mcp",
-      "destination": "https://twiggy-genie.onrender.com/mcp"
+      "destination": "https://twiggy-f12h.onrender.com/mcp"
     },
     {
       "source": "/healthz",
-      "destination": "https://twiggy-genie.onrender.com/healthz"
+      "destination": "https://twiggy-f12h.onrender.com/healthz"
     }
   ],
   "headers": [
